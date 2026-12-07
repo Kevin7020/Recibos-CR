@@ -1,0 +1,128 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Agregar servicio",
+        "description": "Elegí el proveedor del recibo.",
+        "menu_options": {
+          "acueductoscr": "AcueductosCR (ASADAS – agua)",
+          "coopealfaroruiz": "CoopeAlfaroRuiz (electricidad / internet)",
+          "liberty": "Liberty (móvil / hogar)",
+          "ice": "ICE / kölbi (registro manual)"
+        }
+      },
+      "acueductoscr": {
+        "title": "AcueductosCR",
+        "description": "Seleccioná la provincia de tu ASADA.",
+        "data": {
+          "provincia": "Provincia"
+        }
+      },
+      "acueductoscr_cuenta": {
+        "title": "AcueductosCR",
+        "description": "Elegí el acueducto y escribí el número de paja (cuenta) que aparece en tu recibo.",
+        "data": {
+          "acueducto": "Acueducto / ASADA",
+          "identificador": "Número de paja",
+          "alias": "Nombre (opcional)"
+        }
+      },
+      "coopealfaroruiz": {
+        "title": "CoopeAlfaroRuiz",
+        "description": "Escribí el código de servicio (ej. el que aparece en tu recibo de luz o internet).",
+        "data": {
+          "identificador": "Código de servicio",
+          "servicio": "Tipo de servicio",
+          "alias": "Nombre (opcional)"
+        }
+      },
+      "liberty": {
+        "title": "Liberty",
+        "description": "Móvil: número de teléfono (8 dígitos). Hogar: número de contrato (10 dígitos).",
+        "data": {
+          "tipo": "Tipo",
+          "identificador": "Número",
+          "servicio": "Tipo de servicio",
+          "alias": "Nombre (opcional)"
+        }
+      },
+      "ice": {
+        "title": "ICE / kölbi (manual)",
+        "description": "La consulta del ICE exige reCAPTCHA, así que no se consulta automáticamente. Se crearán entidades para que registres el monto y la fecha de vencimiento a mano (o desde una automatización), más un botón para marcar el recibo como pagado.",
+        "data": {
+          "tipo": "Tipo de consulta",
+          "identificador": "Número de servicio / teléfono",
+          "servicio": "Tipo de servicio",
+          "alias": "Nombre (opcional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se pudo consultar el sitio del proveedor. Intentá de nuevo más tarde.",
+      "cuenta_no_existe": "El proveedor indica que ese identificador no existe.",
+      "formato_invalido": "Formato inválido.",
+      "unknown": "Error inesperado."
+    },
+    "abort": {
+      "already_configured": "Este servicio ya está configurado.",
+      "cannot_connect": "No se pudo consultar el sitio del proveedor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones",
+        "data": {
+          "intervalo_horas": "Consultar cada (horas)",
+          "dias_aviso": "Días antes del vencimiento para marcar «por vencer»"
+        }
+      }
+    }
+  },
+  "selector": {
+    "servicio": {
+      "options": {
+        "agua": "Agua",
+        "electricidad": "Electricidad",
+        "internet": "Internet",
+        "telefono": "Teléfono",
+        "television": "Televisión",
+        "otro": "Otro"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "monto_pendiente": {
+        "name": "Monto pendiente"
+      },
+      "vencimiento": {
+        "name": "Vencimiento"
+      },
+      "estado": {
+        "name": "Estado",
+        "state": {
+          "al_dia": "Al día",
+          "pendiente": "Pendiente",
+          "por_vencer": "Por vencer",
+          "vencido": "Vencido"
+        }
+      }
+    },
+    "number": {
+      "monto_pendiente": {
+        "name": "Monto pendiente"
+      }
+    },
+    "date": {
+      "vencimiento": {
+        "name": "Vencimiento"
+      }
+    },
+    "button": {
+      "marcar_pagado": {
+        "name": "Marcar como pagado"
+      }
+    }
+  }
+}
