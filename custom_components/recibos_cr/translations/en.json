@@ -1,0 +1,128 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add service",
+        "description": "Choose the bill provider.",
+        "menu_options": {
+          "acueductoscr": "AcueductosCR (ASADAS – water)",
+          "coopealfaroruiz": "CoopeAlfaroRuiz (electricity / internet)",
+          "liberty": "Liberty (mobile / home)",
+          "ice": "ICE / kölbi (manual entry)"
+        }
+      },
+      "acueductoscr": {
+        "title": "AcueductosCR",
+        "description": "Select your ASADA's province.",
+        "data": {
+          "provincia": "Province"
+        }
+      },
+      "acueductoscr_cuenta": {
+        "title": "AcueductosCR",
+        "description": "Pick the water system and enter the account (paja) number from your bill.",
+        "data": {
+          "acueducto": "Water system / ASADA",
+          "identificador": "Account (paja) number",
+          "alias": "Name (optional)"
+        }
+      },
+      "coopealfaroruiz": {
+        "title": "CoopeAlfaroRuiz",
+        "description": "Enter the service code shown on your bill.",
+        "data": {
+          "identificador": "Service code",
+          "servicio": "Service type",
+          "alias": "Name (optional)"
+        }
+      },
+      "liberty": {
+        "title": "Liberty",
+        "description": "Mobile: phone number (8 digits). Home: contract number (10 digits).",
+        "data": {
+          "tipo": "Type",
+          "identificador": "Number",
+          "servicio": "Service type",
+          "alias": "Name (optional)"
+        }
+      },
+      "ice": {
+        "title": "ICE / kölbi (manual)",
+        "description": "ICE's lookup requires reCAPTCHA, so it is not polled. Entities are created so you can enter the amount and due date manually (or from an automation), plus a button to mark the bill as paid.",
+        "data": {
+          "tipo": "Lookup type",
+          "identificador": "Service / phone number",
+          "servicio": "Service type",
+          "alias": "Name (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the provider's site. Try again later.",
+      "cuenta_no_existe": "The provider says this identifier does not exist.",
+      "formato_invalido": "Invalid format.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This service is already configured.",
+      "cannot_connect": "Could not reach the provider's site."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "intervalo_horas": "Poll every (hours)",
+          "dias_aviso": "Days before due date to flag as \"due soon\""
+        }
+      }
+    }
+  },
+  "selector": {
+    "servicio": {
+      "options": {
+        "agua": "Water",
+        "electricidad": "Electricity",
+        "internet": "Internet",
+        "telefono": "Phone",
+        "television": "TV",
+        "otro": "Other"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "monto_pendiente": {
+        "name": "Amount due"
+      },
+      "vencimiento": {
+        "name": "Due date"
+      },
+      "estado": {
+        "name": "Status",
+        "state": {
+          "al_dia": "Paid up",
+          "pendiente": "Pending",
+          "por_vencer": "Due soon",
+          "vencido": "Overdue"
+        }
+      }
+    },
+    "number": {
+      "monto_pendiente": {
+        "name": "Amount due"
+      }
+    },
+    "date": {
+      "vencimiento": {
+        "name": "Due date"
+      }
+    },
+    "button": {
+      "marcar_pagado": {
+        "name": "Mark as paid"
+      }
+    }
+  }
+}
