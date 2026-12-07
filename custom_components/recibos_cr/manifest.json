@@ -2,13 +2,13 @@
   "domain": "recibos_cr",
   "name": "Recibos CR",
   "codeowners": [
-    "@TU_USUARIO_GITHUB"
+    "@Kevin7020"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/TU_USUARIO_GITHUB/recibos-cr",
+  "documentation": "https://github.com/Kevin7020/recibos-cr",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/TU_USUARIO_GITHUB/recibos-cr/issues",
+  "issue_tracker": "https://github.com/Kevin7020/recibos-cr/issues",
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
