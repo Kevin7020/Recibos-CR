@@ -1,6 +1,9 @@
 {
   "domain": "recibos_cr",
   "name": "Recibos CR",
+  "categories": [
+    "local_services"
+  ],
   "codeowners": [
     "@Kevin7020"
   ],
@@ -9,9 +12,6 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Kevin7020/recibos-cr/issues",
-  "categories": [
-    "local_services"
-  ],
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
