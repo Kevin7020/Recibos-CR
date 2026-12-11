@@ -22,7 +22,7 @@ from .const import (
     PROV_COOPEALFARORUIZ,
     PROV_LIBERTY,
 )
-from .parsers import RecibosError, Resultado
+from .parsers import CuentaNoExiste, RecibosError, Resultado
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,68 +55,55 @@ async def _text(resp: aiohttp.ClientResponse) -> str:
 
 # ------------------------------------------------------------------- AcueductosCR
 
-ACUEDUCTOS_URL = "https://www.acueductoscr.com/recibos"
-_P = "ctl00$MainContent$"
-
-
-async def _acueductos_post(
-    session: aiohttp.ClientSession, html: str, **campos: str
-) -> str:
-    data: dict[str, str] = await _run(parsers.hidden_fields, html)
-    data.update(
-        {
-            "__EVENTTARGET": "",
-            "__EVENTARGUMENT": "",
-            "__LASTFOCUS": "",
-            _P + "ddlProvincia": "0",
-            _P + "ddlAcueducto": "0",
-            _P + "txtMedidor": "",
-        }
-    )
-    data.update(campos)
-    async with session.post(ACUEDUCTOS_URL, data=data) as resp:
-        return await _text(resp)
-
-
-async def _acueductos_con_provincia(
-    session: aiohttp.ClientSession, provincia: str
-) -> str:
-    async with session.get(ACUEDUCTOS_URL) as resp:
-        html = await _text(resp)
-    return await _acueductos_post(
-        session,
-        html,
-        __EVENTTARGET=_P + "ddlProvincia",
-        **{_P + "ddlProvincia": provincia},
-    )
+ACUEDUCTOS_BASE = "https://www.acueductoscr.com"
+ACUEDUCTOS_URL = f"{ACUEDUCTOS_BASE}/Recibos"
 
 
 async def acueductos_listar(provincia: str) -> dict[str, str]:
     """Devuelve {id_acueducto: nombre} para una provincia."""
     async with _session() as session:
-        html = await _acueductos_con_provincia(session, provincia)
-    return await _run(parsers.acueductos_opciones, html)
+        async with session.get(
+            ACUEDUCTOS_URL,
+            params={"handler": "LoadAcueductos", "provinciaId": provincia},
+            headers={"Accept": "application/json"},
+        ) as resp:
+            if resp.status >= 400:
+                raise RecibosError(f"HTTP {resp.status} en {resp.url}")
+            datos = await resp.json(content_type=None)
+    return parsers.acueductos_opciones_json(datos)
+
+
+async def _acueductos_por_formulario(
+    session: aiohttp.ClientSession, provincia: str, acueducto: str, paja: str
+) -> str:
+    """Envía el formulario con su token antiforgery, como lo hace el navegador."""
+    async with session.get(ACUEDUCTOS_URL) as resp:
+        html = await _text(resp)
+    data = await _run(parsers.hidden_fields, html, "#formRecibos")
+    data.update({"ProvinciaId": provincia, "AcueductoId": acueducto, "Medidor": paja})
+    async with session.post(
+        ACUEDUCTOS_URL, params={"handler": "Consultar"}, data=data
+    ) as resp:
+        return await _text(resp)
 
 
 async def acueductos_consultar(provincia: str, acueducto: str, paja: str) -> Resultado:
     async with _session() as session:
-        html = await _acueductos_con_provincia(session, provincia)
-        html = await _acueductos_post(
-            session,
-            html,
-            __EVENTTARGET=_P + "ddlAcueducto",
-            **{_P + "ddlProvincia": provincia, _P + "ddlAcueducto": acueducto},
-        )
-        html = await _acueductos_post(
-            session,
-            html,
-            **{
-                _P + "ddlProvincia": provincia,
-                _P + "ddlAcueducto": acueducto,
-                _P + "txtMedidor": paja,
-                _P + "btnConsultar": "Consultar",
-            },
-        )
+        # El formulario redirige a esta URL; consultarla directamente evita el token.
+        async with session.get(
+            ACUEDUCTOS_URL,
+            params={"Provincia": provincia, "IdAcueducto": acueducto, "Medidor": paja},
+        ) as resp:
+            html = await _text(resp)
+        try:
+            return await _run(parsers.acueductos_resultado, html)
+        except CuentaNoExiste:
+            raise
+        except RecibosError as err:
+            _LOGGER.debug(
+                "Consulta GET no reconocida (%s); probando el formulario", err
+            )
+        html = await _acueductos_por_formulario(session, provincia, acueducto, paja)
     return await _run(parsers.acueductos_resultado, html)
 
 

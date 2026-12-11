@@ -1,0 +1,16 @@
+<html><body><main>
+<form id="formRecibos" action="/Recibos?handler=Consultar" method="post">
+<input type="hidden" name="__Invariant" value="Medidor"><input type="hidden" name="__RequestVerificationToken" value="tok-abc">
+<select id="provinciaSelect" name="ProvinciaId"><option value="0">Seleccione</option><option value="2" selected>Alajuela</option></select>
+<select id="acueductoSelect" name="AcueductoId"><option value="0">Seleccione</option><option value="111" selected>Acueducto Ejemplo Norte</option></select>
+<input id="medidorInput" name="Medidor" type="number" value="1">
+</form>
+<div class="d-flex align-items-center gap-3"><div class="icon"><i class="bi bi-person-fill"></i></div>
+<div><small class="text-secondary d-block">Abonado</small><h3 class="h5 mb-0">PERSONA DE PRUEBA </h3></div></div>
+<div class="alert alert-info d-flex gap-2 align-items-center rounded-xl" role="alert"><i class="bi bi-info-circle-fill"></i><span>Existen 2 recibos pendientes</span></div>
+<table class="table table-hover table-sada"><thead><tr><th>Documento</th><th>Periodo</th><th class="text-end">Monto</th><th>Vencimiento</th><th class="text-end">Acción</th></tr></thead>
+<tbody>
+<tr><td class="fw-semibold">1001</td><td>11-2026</td><td class="text-end fw-semibold text-sada">₡5&nbsp;411</td><td><i class="bi bi-calendar-event text-sky me-1"></i>14-12-2026</td><td class="text-end"><a class="btn btn-sm btn-primary" href="/Detalle?provincia=2&amp;idAcueducto=111&amp;medidor=1&amp;documento=1001">Ver detalle</a></td></tr>
+<tr><td class="fw-semibold">1002</td><td>10-2026</td><td class="text-end fw-semibold text-sada">₡2&nbsp;800</td><td><i class="bi bi-calendar-event text-sky me-1"></i>16-11-2026</td><td class="text-end"><a class="btn btn-sm btn-primary" href="#">Ver detalle</a></td></tr>
+</tbody></table>
+</main></body></html>

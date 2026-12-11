@@ -101,3 +101,48 @@ def test_liberty():
 def test_liberty_inesperado():
     with pytest.raises(p.RecibosError):
         p.liberty_resultado("<html>Espere por favor</html>")
+
+
+# ---- Sitio actual (ASP.NET Core, diciembre 2026)
+
+
+def test_acueductos_v2_resultado():
+    r = p.acueductos_resultado(html("acueductos_v2_pendiente.html"))
+    assert r.cliente == "PERSONA DE PRUEBA"
+    assert [x.documento for x in r.recibos] == ["1001", "1002"]
+    assert r.total == 8211
+    assert r.proximo_vencimiento == date(2026, 11, 16)
+
+
+def test_acueductos_v2_no_existe():
+    with pytest.raises(p.CuentaNoExiste):
+        p.acueductos_resultado(html("acueductos_v2_no_existe.html"))
+
+
+def test_acueductos_v2_sin_pendientes():
+    r = p.acueductos_resultado(
+        '<div class="alert alert-info"><span>No existen recibos pendientes</span></div>'
+    )
+    assert r.recibos == []
+
+
+def test_acueductos_v2_formulario():
+    h = p.hidden_fields(html("acueductos_v2_pendiente.html"), "#formRecibos")
+    assert h == {"__Invariant": "Medidor", "__RequestVerificationToken": "tok-abc"}
+    assert p.acueductos_opciones(html("acueductos_v2_pendiente.html")) == {
+        "111": "Acueducto Ejemplo Norte"
+    }
+
+
+def test_acueductos_opciones_json():
+    datos = [
+        {"value": "0", "text": "Seleccione"},
+        {"value": "311", "text": "Agua Azul de La Fortuna"},
+        {"value": 62, "text": " Aguas  Zarcas "},
+    ]
+    assert p.acueductos_opciones_json(datos) == {
+        "311": "Agua Azul de La Fortuna",
+        "62": "Aguas Zarcas",
+    }
+    with pytest.raises(p.RecibosError):
+        p.acueductos_opciones_json({"error": "x"})

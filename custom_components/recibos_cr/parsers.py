@@ -109,9 +109,11 @@ def hidden_fields(html: str, form_selector: str | None = None) -> dict[str, str]
 
 
 def acueductos_opciones(html: str) -> dict[str, str]:
-    """Opciones del select de acueductos: {id: nombre}."""
+    """Opciones del select de acueductos en HTML (sitio WebForms anterior)."""
     soup = BeautifulSoup(html, "html.parser")
-    sel = soup.find("select", id="MainContent_ddlAcueducto")
+    sel = soup.find("select", id="MainContent_ddlAcueducto") or soup.find(
+        "select", attrs={"name": "AcueductoId"}
+    )
     if sel is None:
         raise RecibosError("No se encontró la lista de acueductos")
     return {
@@ -121,26 +123,73 @@ def acueductos_opciones(html: str) -> dict[str, str]:
     }
 
 
+def acueductos_opciones_json(datos: list[dict]) -> dict[str, str]:
+    """Respuesta de /Recibos?handler=LoadAcueductos: [{value, text}, ...]."""
+    if not isinstance(datos, list):
+        raise RecibosError("Lista de acueductos con formato inesperado")
+    return {
+        str(d.get("value")): _clean(d.get("text"))
+        for d in datos
+        if isinstance(d, dict) and str(d.get("value")) not in ("None", "", "0")
+    }
+
+
 _SIN_PENDIENTES = re.compile(
     r"(no (hay|existen|tiene|posee)|sin (recibos|pendientes|facturas)|\b0 recibos)",
     re.IGNORECASE,
 )
 
 
+def _acueductos_tabla(soup: BeautifulSoup):
+    """Tabla de recibos: por id (sitio anterior) o por sus encabezados."""
+    tabla = soup.find("table", id="MainContent_grvRecibos")
+    if tabla is not None:
+        return tabla
+    for t in soup.find_all("table"):
+        heads = [_clean(th.text).lower() for th in t.find_all("th")]
+        if any(h.startswith("monto") for h in heads) and any(
+            h.startswith("vencimiento") for h in heads
+        ):
+            return t
+    return None
+
+
+def _acueductos_mensaje(soup: BeautifulSoup) -> str:
+    el = soup.find(id="MainContent_lblMensaje")
+    if el is not None:
+        return _clean(el.text)
+    return " ".join(_clean(a.text) for a in soup.select(".alert") if _clean(a.text))
+
+
+def _acueductos_cliente(soup: BeautifulSoup) -> str | None:
+    el = soup.find(id="MainContent_lblCliente")
+    if el is not None:
+        return _clean(el.text) or None
+    # Sitio actual: <small>Abonado</small> seguido de <h3>NOMBRE</h3>
+    etiqueta = soup.find(
+        lambda t: (
+            t.name in ("small", "span", "label") and _clean(t.text).lower() == "abonado"
+        )
+    )
+    if etiqueta is not None:
+        nombre = etiqueta.find_next(["h1", "h2", "h3", "h4", "h5", "h6", "strong"])
+        if nombre is not None:
+            return _clean(nombre.text) or None
+    return None
+
+
 def acueductos_resultado(html: str) -> Resultado:
     soup = BeautifulSoup(html, "html.parser")
-    msg_el = soup.find(id="MainContent_lblMensaje")
-    mensaje = _clean(msg_el.text) if msg_el else ""
-    cli_el = soup.find(id="MainContent_lblCliente")
-    cliente = _clean(cli_el.text) if cli_el else None
+    mensaje = _acueductos_mensaje(soup)
+    cliente = _acueductos_cliente(soup)
 
     if re.search(r"cuenta\b.*\bno existe\b", mensaje, re.IGNORECASE):
         raise CuentaNoExiste(mensaje)
 
-    tabla = soup.find("table", id="MainContent_grvRecibos")
+    tabla = _acueductos_tabla(soup)
     if tabla is None:
         if _SIN_PENDIENTES.search(mensaje):
-            return Resultado(cliente=cliente or None)
+            return Resultado(cliente=cliente)
         raise RecibosError(f"Respuesta inesperada de AcueductosCR: {mensaje!r}")
 
     filas = tabla.find_all("tr")
@@ -171,7 +220,7 @@ def acueductos_resultado(html: str) -> Resultado:
                 vencimiento=parse_fecha(celdas[i_venc]),
             )
         )
-    return Resultado(cliente=cliente or None, recibos=recibos)
+    return Resultado(cliente=cliente, recibos=recibos)
 
 
 # ---------------------------------------------------------------- CoopeAlfaroRuiz
