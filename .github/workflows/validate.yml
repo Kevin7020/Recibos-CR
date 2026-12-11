@@ -1,12 +1,17 @@
 name: Validar
 
+
 on:
   push:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"
-  # Permite que release.yml reutilice exactamente esta validación
+# Permite que release.yml reutilice exactamente esta validación
   workflow_call:
+
+# Solo lectura, también cuando lo llama release.yml (que tiene contents: write)
+permissions:
+  contents: read
 
 jobs:
   hassfest:
