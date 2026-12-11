@@ -1,0 +1,70 @@
+name: Release
+
+# Se publica un release cuando cambia "version" en manifest.json dentro de main.
+# Flujo: leer versión -> si el tag no existe, validar todo -> crear tag y release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/recibos_cr/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Leer versión
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      nueva: ${{ steps.v.outputs.nueva }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          VERSION=$(jq -r .version custom_components/recibos_cr/manifest.json)
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Versión inválida en manifest.json: '$VERSION'"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "nueva=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::El tag v$VERSION ya existe; no se crea release."
+          else
+            echo "nueva=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  validar:
+    name: Validar
+    needs: version
+    if: needs.version.outputs.nueva == 'true'
+    uses: ./.github/workflows/validate.yml
+
+  release:
+    name: Publicar release
+    needs: [version, validar]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear tag y release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          PRERELEASE=""
+          if [[ "$VERSION" == *-* || "$VERSION" == *b* || "$VERSION" == *rc* ]]; then
+            PRERELEASE="--prerelease"
+          fi
+          gh release create "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --generate-notes \
+            $PRERELEASE

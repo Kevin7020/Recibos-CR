@@ -5,6 +5,8 @@ on:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"
+  # Permite que release.yml reutilice exactamente esta validación
+  workflow_call:
 
 jobs:
   hassfest:
