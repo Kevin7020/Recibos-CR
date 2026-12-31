@@ -298,15 +298,23 @@ def liberty_valor_input(html: str, input_id: str) -> str:
 
 _PASO2 = re.compile(r"iniciarFormPaso2\(([\s\S]*?)\)\s*;")
 _ARG = re.compile(r"'((?:[^'\\]|\\.)*)'")
+_LIBERTY_SIN_FACTURAS = re.compile(
+    r"no ten[eé]s facturas pendientes|no tiene facturas pendientes", re.IGNORECASE
+)
 
 
 def liberty_resultado(html: str) -> Resultado:
     m = _PASO2.search(html)
     if m is None:
-        texto = _clean(BeautifulSoup(html, "html.parser").get_text(" "))
+        soup = BeautifulSoup(html, "html.parser")
+        # Aviso del portlet: "facturas__aviso--ok" = sin facturas pendientes
+        aviso = soup.select_one(".facturas__aviso")
+        if aviso is not None and "facturas__aviso--ok" in (aviso.get("class") or []):
+            return Resultado()
+        texto = _clean((aviso or soup).get_text(" "))
         if re.search(r"no existe\b|inv[aá]lid|incorrect", texto, re.IGNORECASE):
             raise CuentaNoExiste("Liberty indica que el número no es válido")
-        if _SIN_PENDIENTES.search(texto):
+        if _SIN_PENDIENTES.search(texto) or _LIBERTY_SIN_FACTURAS.search(texto):
             return Resultado()
         raise RecibosError("Respuesta inesperada de Liberty")
 

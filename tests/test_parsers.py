@@ -98,6 +98,17 @@ def test_liberty():
     assert r.proximo_vencimiento is None
 
 
+def test_liberty_sin_pendientes():
+    r = p.liberty_resultado(html("liberty_sin_pendientes.html"))
+    assert r.recibos == []
+    assert r.total == 0
+
+
+def test_liberty_sin_pendientes_texto():
+    r = p.liberty_resultado("<div>No tenés facturas pendientes de pago.</div>")
+    assert r.total == 0
+
+
 def test_liberty_inesperado():
     with pytest.raises(p.RecibosError):
         p.liberty_resultado("<html>Espere por favor</html>")

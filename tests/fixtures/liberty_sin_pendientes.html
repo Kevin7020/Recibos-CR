@@ -1,0 +1,26 @@
+<html>
+<head><title>Pagá tu factura Liberty en línea</title></head>
+<body>
+<section class="portlet">
+<div class="portlet-content"><div class="portlet-body">
+<!-- Errores de validación de campos -->
+<!-- Errores de servicios -->
+<div class="facturas__aviso facturas__aviso--ok" role="status">
+	No tenés facturas pendientes de pago. ¡Seguí disfrutando de tus servicios Liberty!
+</div>
+<!-- SIA -->
+<input id="accionPaso1Action" type="hidden" value="https://example.invalid/pago-factura-online?p_auth=FAKE"/>
+<form id="facturasPaso1Form">
+<input type="hidden" name="IDUSUARIO" id="IDUSUARIO" value=""/>
+<select name="facturas_tipo_pago" id="selecLb"><option>--Selecciona--</option><option>Hogar</option><option>Móvil</option></select>
+<label>Ingresa tu número de teléfono o código de cliente:</label>
+<input type="text" name="facturas_id_usuario"/>
+</form>
+<script type="text/javascript">
+// Si facturas.js no llego a cargar, iniciarFormPaso1 no existe todavia
+jQuery(document).ready(function() { iniciarFormPaso1('[0-9]{1,8}','8', '[0-9]{7}', '10'); });
+</script>
+</div></div>
+</section>
+</body>
+</html>
