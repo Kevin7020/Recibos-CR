@@ -112,6 +112,13 @@ class EstadoSensor(_Base):
             dt_util.now().date(),
         )
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "consulta_en_pausa": self.coordinator.en_pausa,
+            "proxima_consulta": self.coordinator.proxima_consulta,
+        }
+
 
 class EstadoManualSensor(RecibosEntityMixin, SensorEntity):
     """Estado calculado a partir del monto y vencimiento ingresados a mano."""

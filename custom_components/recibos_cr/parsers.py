@@ -9,8 +9,10 @@ import json
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from typing import TYPE_CHECKING, Any
 
-from bs4 import BeautifulSoup
+if TYPE_CHECKING:
+    from bs4 import BeautifulSoup
 
 
 class RecibosError(Exception):
@@ -38,6 +40,16 @@ class Recibo:
             "vencimiento": self.vencimiento.isoformat() if self.vencimiento else None,
         }
 
+    @classmethod
+    def from_dict(cls, datos: dict[str, Any]) -> Recibo:
+        venc = datos.get("vencimiento")
+        return cls(
+            documento=datos.get("documento"),
+            periodo=datos.get("periodo"),
+            monto=float(datos["monto"]),
+            vencimiento=date.fromisoformat(venc) if venc else None,
+        )
+
 
 @dataclass
 class Resultado:
@@ -54,6 +66,19 @@ class Resultado:
     def proximo_vencimiento(self) -> date | None:
         fechas = [r.vencimiento for r in self.recibos if r.vencimiento]
         return min(fechas) if fechas else None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "cliente": self.cliente,
+            "recibos": [r.as_dict() for r in self.recibos],
+        }
+
+    @classmethod
+    def from_dict(cls, datos: dict[str, Any]) -> Resultado:
+        return cls(
+            cliente=datos.get("cliente"),
+            recibos=[Recibo.from_dict(r) for r in datos.get("recibos", [])],
+        )
 
 
 # --------------------------------------------------------------------------- utils
@@ -91,12 +116,22 @@ def parse_fecha(texto: str | None) -> date | None:
     return None
 
 
+def _soup(html: str) -> BeautifulSoup:
+    """Importa BeautifulSoup en el primer uso para no cargarlo al arrancar HA.
+
+    Los parsers corren en un executor, así que el import no bloquea el event loop.
+    """
+    from bs4 import BeautifulSoup
+
+    return BeautifulSoup(html, "html.parser")
+
+
 def _clean(texto: str | None) -> str:
     return re.sub(r"\s+", " ", (texto or "").replace("\xa0", " ")).strip()
 
 
 def hidden_fields(html: str, form_selector: str | None = None) -> dict[str, str]:
-    soup = BeautifulSoup(html, "html.parser")
+    soup = _soup(html)
     root = soup.select_one(form_selector) if form_selector else soup
     if root is None:
         return {}
@@ -110,7 +145,7 @@ def hidden_fields(html: str, form_selector: str | None = None) -> dict[str, str]
 
 def acueductos_opciones(html: str) -> dict[str, str]:
     """Opciones del select de acueductos en HTML (sitio WebForms anterior)."""
-    soup = BeautifulSoup(html, "html.parser")
+    soup = _soup(html)
     sel = soup.find("select", id="MainContent_ddlAcueducto") or soup.find(
         "select", attrs={"name": "AcueductoId"}
     )
@@ -179,7 +214,7 @@ def _acueductos_cliente(soup: BeautifulSoup) -> str | None:
 
 
 def acueductos_resultado(html: str) -> Resultado:
-    soup = BeautifulSoup(html, "html.parser")
+    soup = _soup(html)
     mensaje = _acueductos_mensaje(soup)
     cliente = _acueductos_cliente(soup)
 
@@ -227,7 +262,7 @@ def acueductos_resultado(html: str) -> Resultado:
 
 
 def coope_csrf(html: str) -> str:
-    soup = BeautifulSoup(html, "html.parser")
+    soup = _soup(html)
     el = soup.select_one(
         "#consulta_recibo_form input[name=csrf_token]"
     ) or soup.select_one("input[name=csrf_token]")
@@ -237,7 +272,7 @@ def coope_csrf(html: str) -> str:
 
 
 def coope_resultado(html: str) -> Resultado:
-    soup = BeautifulSoup(html, "html.parser")
+    soup = _soup(html)
     tabla = None
     for t in soup.find_all("table"):
         heads = " ".join(_clean(th.text).lower() for th in t.find_all("th"))
@@ -289,7 +324,7 @@ def coope_resultado(html: str) -> Resultado:
 
 
 def liberty_valor_input(html: str, input_id: str) -> str:
-    soup = BeautifulSoup(html, "html.parser")
+    soup = _soup(html)
     el = soup.find("input", id=input_id)
     if el is None or not el.get("value"):
         raise RecibosError(f"Liberty: no se encontró {input_id}")
@@ -306,7 +341,7 @@ _LIBERTY_SIN_FACTURAS = re.compile(
 def liberty_resultado(html: str) -> Resultado:
     m = _PASO2.search(html)
     if m is None:
-        soup = BeautifulSoup(html, "html.parser")
+        soup = _soup(html)
         # Aviso del portlet: "facturas__aviso--ok" = sin facturas pendientes
         aviso = soup.select_one(".facturas__aviso")
         if aviso is not None and "facturas__aviso--ok" in (aviso.get("class") or []):

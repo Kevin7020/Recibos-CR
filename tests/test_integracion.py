@@ -156,4 +156,4 @@ async def test_opciones_y_liberty(hass: HomeAssistant) -> None:
         )
         assert r["type"] is FlowResultType.CREATE_ENTRY
         await hass.async_block_till_done()
-    assert entry.runtime_data.coordinator.update_interval.total_seconds() == 12 * 3600
+    assert entry.runtime_data.coordinator._horas == 12

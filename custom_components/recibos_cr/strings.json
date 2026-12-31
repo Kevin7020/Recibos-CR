@@ -75,6 +75,9 @@
         "data": {
           "intervalo_horas": "Consultar cada (horas)",
           "dias_aviso": "Días antes del vencimiento para marcar «por vencer»"
+        },
+        "data_description": {
+          "intervalo_horas": "Se usa mientras haya un monto pendiente. Sin recibo se consulta una vez al día y, cuando se paga el del mes, se pausa hasta el mes siguiente."
         }
       }
     }

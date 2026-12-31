@@ -50,9 +50,21 @@ Proveedores automáticos:
 |---|---|
 | `sensor.<servicio>_monto_pendiente` | Total pendiente en CRC. Atributos: `cliente`, `recibos` (lista con documento, periodo, monto y vencimiento), `url_consulta` |
 | `sensor.<servicio>_vencimiento` | Fecha de vencimiento más próxima. Liberty no publica esta fecha, así que queda vacía |
-| `sensor.<servicio>_estado` | `al_dia`, `pendiente`, `por_vencer` o `vencido` |
+| `sensor.<servicio>_estado` | `al_dia`, `pendiente`, `por_vencer` o `vencido`. Atributos: `consulta_en_pausa`, `proxima_consulta` |
 
 ICE (manual): `number.<servicio>_monto_pendiente`, `date.<servicio>_vencimiento`, `button.<servicio>_marcar_como_pagado` y `sensor.<servicio>_estado`.
+
+## Frecuencia de consulta
+
+| Situación | Próxima consulta |
+|---|---|
+| Hay un monto pendiente | Según el intervalo configurado (6 horas por defecto) |
+| Monto en 0 y todavía no se ha visto el recibo del mes | Una vez al día |
+| El recibo del mes estaba pendiente y pasó a 0 | En pausa hasta el primer día del mes siguiente, a una hora distinta para cada servicio |
+
+Pagar un recibo atrasado de un mes anterior no activa la pausa, porque todavía falta el del mes actual. Para consultar durante la pausa usá la acción `homeassistant.update_entity` sobre cualquier sensor del servicio.
+
+El último resultado se guarda en Home Assistant. Al reiniciar se muestra de inmediato y, si toca consultar, se hace en segundo plano entre 30 y 120 segundos después.
 
 ## Ejemplo de tarjeta
 

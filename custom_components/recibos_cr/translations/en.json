@@ -75,6 +75,9 @@
         "data": {
           "intervalo_horas": "Poll every (hours)",
           "dias_aviso": "Days before due date to flag as \"due soon\""
+        },
+        "data_description": {
+          "intervalo_horas": "Used while an amount is due. With no bill it polls once a day, and once this month's bill is paid it pauses until next month."
         }
       }
     }
